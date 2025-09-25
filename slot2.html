@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Slot Machine with Coins</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background: #222;
+      color: #fff;
+    }
+    #slot {
+      font-size: 3rem;
+      margin: 20px;
+    }
+    button {
+      font-size: 1.2rem;
+      padding: 10px 20px;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background: gold;
+      color: #000;
+      font-weight: bold;
+    }
+    button:disabled {
+      background: gray;
+      cursor: not-allowed;
+    }
+    #message {
+      margin-top: 20px;
+      font-size: 1.3rem;
+    }
+    #coins {
+      font-size: 1.5rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎰 Daily Slot Machine 🎰</h1>
+  <div id="coins">Coins: 100</div>
+  <div id="slot">❓ ❓ ❓</div>
+  <button id="spinBtn">Spin</button>
+  <div id="message"></div>
+
+  <script>
+    const symbols = ["🍒", "🍋", "🔔", "⭐", "7️⃣"];
+    const slot = document.getElementById("slot");
+    const spinBtn = document.getElementById("spinBtn");
+    const message = document.getElementById("message");
+    const coinsDisplay = document.getElementById("coins");
+
+    function getTodayDate() {
+      const today = new Date();
+      return today.toISOString().split("T")[0]; // YYYY-MM-DD
+    }
+
+    function getCoins() {
+      return parseInt(localStorage.getItem("coins")) || 100;
+    }
+
+    function setCoins(amount) {
+      localStorage.setItem("coins", amount);
+      coinsDisplay.textContent = "Coins: " + amount;
+    }
+
+    function spinSlots() {
+      let coins = getCoins();
+      if (coins < 10) {
+        message.textContent = "Not enough coins to play!";
+        return;
+      }
+
+      coins -= 10; // cost per spin
+      setCoins(coins);
+
+      const result = [
+        symbols[Math.floor(Math.random() * symbols.length)],
+        symbols[Math.floor(Math.random() * symbols.length)],
+        symbols[Math.floor(Math.random() * symbols.length)]
+      ];
+      slot.textContent = result.join(" ");
+
+      if (result[0] === result[1] && result[1] === result[2]) {
+        message.textContent = "🎉 JACKPOT! You win 50 coins!";
+        coins += 50;
+        setCoins(coins);
+      } else {
+        message.textContent = "Better luck tomorrow!";
+      }
+
+      localStorage.setItem("lastSpin", getTodayDate());
+      spinBtn.disabled = true;
+    }
+
+    // Initialize coins
+    setCoins(getCoins());
+
+    // Function to check spin availability
+    function checkSpinAvailability() {
+      const lastSpin = localStorage.getItem("lastSpin");
+      if (lastSpin === getTodayDate()) {
+        spinBtn.disabled = true;
+        message.textContent = "You already spun today. Come back tomorrow!";
+      } else {
+        spinBtn.disabled = false;
+        message.textContent = "You can spin today!";
+      }
+    }
+
+    // Check on page load
+    checkSpinAvailability();
+
+    // Re-check every minute (to catch midnight reset)
+    setInterval(checkSpinAvailability, 60 * 1000);
+
+    spinBtn.addEventListener("click", spinSlots);
+  </script>
+</body>
+</html>
